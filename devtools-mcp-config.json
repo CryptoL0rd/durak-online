@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "chrome-devtools-mcp@latest",
+        "--executablePath",
+        "/Applications/Google Chrome Beta.app/Contents/MacOS/Google Chrome Beta"
+      ],
+      "env": {
+        "CHROME_PATH": "/Applications/Google Chrome Beta.app/Contents/MacOS/Google Chrome Beta"
+      }
+    }
+  }
+}

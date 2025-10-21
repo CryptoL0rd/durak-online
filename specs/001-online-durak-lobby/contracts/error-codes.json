@@ -1,0 +1,116 @@
+{
+  "error_codes": {
+    "AUTHENTICATION_REQUIRED": {
+      "code": "AUTHENTICATION_REQUIRED",
+      "message": "Valid authentication token required",
+      "status_code": 401,
+      "category": "authentication"
+    },
+    "AUTHORIZATION_FAILED": {
+      "code": "AUTHORIZATION_FAILED",
+      "message": "User does not have permission to perform this action",
+      "status_code": 403,
+      "category": "authorization"
+    },
+    "VALIDATION_ERROR": {
+      "code": "VALIDATION_ERROR",
+      "message": "Invalid request data",
+      "status_code": 400,
+      "category": "validation"
+    },
+    "LOBBY_NOT_FOUND": {
+      "code": "LOBBY_NOT_FOUND",
+      "message": "The requested lobby does not exist",
+      "status_code": 404,
+      "category": "resource"
+    },
+    "LOBBY_FULL": {
+      "code": "LOBBY_FULL",
+      "message": "The lobby has reached maximum capacity",
+      "status_code": 409,
+      "category": "business_logic"
+    },
+    "LOBBY_NAME_EXISTS": {
+      "code": "LOBBY_NAME_EXISTS",
+      "message": "A lobby with this name already exists",
+      "status_code": 409,
+      "category": "business_logic"
+    },
+    "INCORRECT_PASSWORD": {
+      "code": "INCORRECT_PASSWORD",
+      "message": "The provided password is incorrect",
+      "status_code": 403,
+      "category": "authentication"
+    },
+    "USER_NOT_IN_LOBBY": {
+      "code": "USER_NOT_IN_LOBBY",
+      "message": "User is not a member of this lobby",
+      "status_code": 403,
+      "category": "authorization"
+    },
+    "DISPLAY_NAME_TAKEN": {
+      "code": "DISPLAY_NAME_TAKEN",
+      "message": "This display name is already taken",
+      "status_code": 409,
+      "category": "business_logic"
+    },
+    "MESSAGE_TOO_LONG": {
+      "code": "MESSAGE_TOO_LONG",
+      "message": "Message content exceeds maximum length of 500 characters",
+      "status_code": 413,
+      "category": "validation"
+    },
+    "INVALID_LOBBY_STATUS": {
+      "code": "INVALID_LOBBY_STATUS",
+      "message": "Operation not allowed for current lobby status",
+      "status_code": 409,
+      "category": "business_logic"
+    },
+    "RATE_LIMIT_EXCEEDED": {
+      "code": "RATE_LIMIT_EXCEEDED",
+      "message": "Too many requests, please try again later",
+      "status_code": 429,
+      "category": "rate_limiting"
+    },
+    "SERVICE_UNAVAILABLE": {
+      "code": "SERVICE_UNAVAILABLE",
+      "message": "Service temporarily unavailable, please try again later",
+      "status_code": 503,
+      "category": "server_error"
+    },
+    "PERFORMANCE_THRESHOLD_EXCEEDED": {
+      "code": "PERFORMANCE_THRESHOLD_EXCEEDED",
+      "message": "Performance threshold exceeded - LCP > 2.5s or CLS > 0.1",
+      "status_code": 503,
+      "category": "performance"
+    },
+    "LIGHTHOUSE_AUDIT_FAILED": {
+      "code": "LIGHTHOUSE_AUDIT_FAILED",
+      "message": "Lighthouse performance audit failed to meet minimum thresholds",
+      "status_code": 422,
+      "category": "performance"
+    },
+    "METRICS_COLLECTION_ERROR": {
+      "code": "METRICS_COLLECTION_ERROR",
+      "message": "Unable to collect performance metrics for monitoring",
+      "status_code": 500,
+      "category": "server_error"
+    },
+    "BROWSER_AUTOMATION_ERROR": {
+      "code": "BROWSER_AUTOMATION_ERROR",
+      "message": "Browser automation setup required for MCP DevTools testing",
+      "status_code": 503,
+      "category": "testing"
+    }
+  },
+  "error_categories": {
+    "authentication": "Authentication and authorization errors",
+    "validation": "Input validation errors",
+    "resource": "Resource not found or unavailable",
+    "business_logic": "Business rule violations",
+    "rate_limiting": "Rate limiting exceeded",
+    "server_error": "Internal server errors",
+    "performance": "Performance threshold violations",
+    "testing": "Testing infrastructure errors"
+  }
+}

@@ -1,38 +1,47 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+SYNC IMPACT REPORT
+==================
+
+Version Change: 1.0.0 → 1.1.0 (MINOR bump - added MCP DevTools testing requirements)
+
+Modified Principles:
+- Principle IV: Testing Philosophy (updated from "No tests requirement" to include MCP DevTools with performance thresholds)
+
+Added Sections: None
+
+Removed Sections: None
+
+Templates Updated:
+- ✅ plan-template.md - Updated testing approach references
+- ✅ spec-template.md - No changes needed
+- ✅ tasks-template.md - Updated testing approach references
+- ✅ specs/001-online-durak-lobby/plan.md - Updated to reflect new testing requirements
+- ✅ specs/001-online-durak-lobby/tasks.md - Updated testing approach
+
+Follow-up TODOs: None - All placeholders resolved
+-->
+
+# Durak Online Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. TypeScript Strict Mode
+TypeScript без any - Strict TypeScript usage without any types. All variables, function parameters, and return types must be explicitly typed. No implicit any types allowed to ensure type safety and code reliability.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Code Quality Tools
+ESLint + Prettier - Mandatory use of ESLint for code linting and Prettier for code formatting. All code must pass ESLint rules and be formatted with Prettier before commits. Consistent code style and quality across the entire codebase.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Feature-Sliced Architecture
+Modular architecture approach - Implementation of Feature-Sliced Design methodology for project structure. Clear separation of concerns with features as the primary architectural unit, organized in layers (pages, widgets, features, entities, shared).
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Testing Philosophy
+Browser-based performance testing with MCP DevTools - Project maintains focus on manual testing and user acceptance testing while requiring automated browser checks through MCP Chrome DevTools integration. Performance thresholds: LCP ≤ 2.5s, CLS ≤ 0.1 (violations fail tasks). Before speckit.implement, connect DevTools MCP and run performance traces, console error checks, network assertions, and screenshots for key screens.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Design System Consistency
+Unified design tokens - Consistent design system using CSS custom properties (variables) for colors, typography, border radius, and shadows. Centralized design tokens ensure visual consistency across all components.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
-
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## User Experience Standards
+Forms with inline validation and optimistic UI with rollback - All forms must implement real-time inline validation with immediate user feedback. Optimistic UI updates for better perceived performance, with proper rollback mechanisms on errors. Clear loading states and error handling throughout the application.
 
 ## [SECTION_3_NAME]
 <!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
@@ -41,10 +50,6 @@
 <!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+Constitution supersedes all other practices. All development decisions must align with the established principles. Amendments require explicit documentation and migration planning.
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
-
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.1.0 | **Ratified**: 2025-10-19 | **Last Amended**: 2025-10-20

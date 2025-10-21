@@ -1,0 +1,546 @@
+/* Lobby List Styles */
+
+.lobby-list {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.lobby-list.compact {
+  max-width: 800px;
+}
+
+/* Header Section */
+.lobby-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.results-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.results-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #212529;
+  margin: 0;
+}
+
+.results-count {
+  font-size: 0.875rem;
+  color: #6c757d;
+  background: #f8f9fa;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  align-self: flex-start;
+}
+
+.lobby-list.compact .lobby-list-header {
+  margin-bottom: 1.5rem;
+}
+
+/* Sorting Controls */
+.sorting-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sorting-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #495057;
+}
+
+.sort-buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sort-button {
+  background: #ffffff;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  color: #495057;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.sort-button:hover {
+  background: #f8f9fa;
+  border-color: #adb5bd;
+}
+
+.sort-button.active {
+  background: #007bff;
+  color: #ffffff;
+  border-color: #007bff;
+}
+
+.sorting-controls.compact .sort-buttons {
+  gap: 0.25rem;
+}
+
+.sorting-controls.compact .sort-button {
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+/* Lobby Grid */
+.lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.lobby-list.compact .lobby-grid {
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Lobby Card */
+.lobby-card {
+  background: #ffffff;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.lobby-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: #007bff;
+}
+
+.lobby-card.full {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.lobby-card.compact {
+  padding: 1rem;
+}
+
+.lobby-card-skeleton {
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 1.5rem;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Lobby Header */
+.lobby-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.lobby-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.lobby-name {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #212529;
+  margin: 0;
+  word-break: break-word;
+}
+
+.lobby-privacy {
+  flex-shrink: 0;
+}
+
+.privacy-indicator {
+  font-size: 1.25rem;
+  opacity: 0.7;
+}
+
+/* Status Badge */
+.lobby-status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-waiting {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status-in-game {
+  background: #fff3cd;
+  color: #856404;
+}
+
+.status-finished {
+  background: #d1ecf1;
+  color: #0c5460;
+}
+
+.status-closed {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+/* Lobby Details */
+.lobby-details {
+  margin-bottom: 1.5rem;
+}
+
+.lobby-capacity {
+  margin-bottom: 0.75rem;
+}
+
+.capacity-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.player-count {
+  font-size: 0.875rem;
+  color: #495057;
+  font-weight: 500;
+}
+
+.capacity-bar {
+  width: 100%;
+  height: 6px;
+  background: #e9ecef;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.capacity-fill {
+  height: 100%;
+  background: #28a745;
+  transition: width 0.3s ease, background-color 0.3s ease;
+  border-radius: 3px;
+}
+
+.capacity-fill.almost-full {
+  background: #ffc107;
+}
+
+.capacity-fill.full {
+  background: #dc3545;
+}
+
+/* Lobby Meta */
+.lobby-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #6c757d;
+}
+
+.lobby-card.compact .lobby-meta {
+  display: none;
+}
+
+/* Lobby Actions */
+.lobby-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Skeleton Loading Styles */
+.skeleton-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.skeleton-title {
+  height: 20px;
+  background: #e9ecef;
+  border-radius: 4px;
+  width: 60%;
+}
+
+.skeleton-badge {
+  height: 16px;
+  background: #e9ecef;
+  border-radius: 8px;
+  width: 80px;
+}
+
+.skeleton-details {
+  margin-bottom: 1rem;
+}
+
+.skeleton-capacity {
+  height: 16px;
+  background: #e9ecef;
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+}
+
+.skeleton-meta {
+  height: 12px;
+  background: #e9ecef;
+  border-radius: 4px;
+  width: 40%;
+}
+
+.skeleton-actions {
+  height: 32px;
+  background: #e9ecef;
+  border-radius: 6px;
+  margin-left: auto;
+  width: 100px;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Empty State */
+.lobby-list-empty {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e9ecef;
+}
+
+.empty-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.empty-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #495057;
+  margin: 0 0 0.5rem 0;
+}
+
+.empty-message {
+  color: #6c757d;
+  margin: 0 0 1.5rem 0;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Error State */
+.lobby-list-error {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #f8d7da;
+  background-color: #fff5f5;
+}
+
+.error-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.error-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #721c24;
+  margin: 0 0 0.5rem 0;
+}
+
+.error-message {
+  color: #721c24;
+  margin: 0 0 1.5rem 0;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e9ecef;
+}
+
+.pagination.compact {
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+}
+
+.pagination-info {
+  font-size: 0.875rem;
+  color: #6c757d;
+}
+
+.total-count {
+  margin-left: 0.5rem;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.page-numbers {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.page-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #ced4da;
+  background: #ffffff;
+  color: #495057;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.875rem;
+}
+
+.page-number:hover {
+  background: #f8f9fa;
+  border-color: #adb5bd;
+}
+
+.page-number.active {
+  background: #007bff;
+  color: #ffffff;
+  border-color: #007bff;
+}
+
+.pagination.compact .page-numbers {
+  gap: 0.125rem;
+}
+
+.pagination.compact .page-number {
+  width: 28px;
+  height: 28px;
+  font-size: 0.75rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .lobby-list-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .sorting-controls {
+    justify-content: center;
+  }
+
+  .lobby-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .pagination {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .pagination-controls {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .lobby-card {
+    padding: 1rem;
+  }
+
+  .lobby-list-empty,
+  .lobby-list-error {
+    padding: 2rem 1rem;
+  }
+
+  .empty-icon,
+  .error-icon {
+    font-size: 2rem;
+  }
+
+  .sort-buttons {
+    gap: 0.25rem;
+  }
+
+  .sort-button {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+/* Focus Styles for Accessibility */
+.lobby-card:focus {
+  outline: 2px solid #007bff;
+  outline-offset: 2px;
+}
+
+.sort-button:focus,
+.page-number:focus {
+  outline: 2px solid #007bff;
+  outline-offset: 2px;
+}
+
+/* Animation for lobby cards appearing */
+.lobby-card {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

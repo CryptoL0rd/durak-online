@@ -1,0 +1,16 @@
+<svg width="80" height="112" viewBox="0 0 80 112" xmlns="http://www.w3.org/2000/svg">
+  <rect width="80" height="112" rx="4" fill="#1f2937"/>
+  <rect x="4" y="4" width="72" height="104" rx="2" fill="#374151"/>
+  <g transform="translate(40, 56)">
+    <circle r="20" fill="none" stroke="#6b7280" stroke-width="2"/>
+    <circle r="12" fill="none" stroke="#9ca3af" stroke-width="1"/>
+    <circle r="6" fill="#d1d5db"/>
+  </g>
+  <rect x="10" y="10" width="60" height="92" fill="url(#cardPattern)"/>
+  <defs>
+    <pattern id="cardPattern" patternUnits="userSpaceOnUse" width="8" height="8">
+      <rect width="8" height="8" fill="#374151"/>
+      <circle cx="4" cy="4" r="1" fill="#4b5563"/>
+    </pattern>
+  </defs>
+</svg>
