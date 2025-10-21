@@ -3,7 +3,7 @@
 **Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
 **Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
 
-**Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
+**Note**: This template is filled in by the `/speckit.plan` command.
 
 ## Summary
 
@@ -20,7 +20,7 @@
 **Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
 **Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
 **Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
+**Testing**: Browser-based performance testing with MCP DevTools - Performance thresholds: LCP ≤ 2.5s, CLS ≤ 0.1 (per constitution)
 **Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
 **Project Type**: [single/web/mobile - determines source structure]  
 **Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
@@ -31,7 +31,12 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+### Core Principles Alignment
+- [ ] **TypeScript Strict Mode**: All code uses explicit typing (no `any` types)
+- [ ] **ESLint + Prettier**: Code quality tools configured and enforced
+- [ ] **Feature-Sliced Design**: Project structure follows FSD methodology
+- [ ] **Testing Philosophy**: Browser-based performance testing with MCP DevTools (LCP ≤ 2.5s, CLS ≤ 0.1)
+- [ ] **Design System**: CSS custom properties for consistent styling
 
 ## Project Structure
 
@@ -51,44 +56,51 @@ specs/[###-feature]/
 <!--
   ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
   for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
+  real paths (e.g., src/pages, src/features, src/widgets). The delivered plan must
   not include Option labels.
 -->
 
 ```
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
+# [REMOVE IF UNUSED] Option 1: Feature-Sliced Design (DEFAULT for TypeScript/React projects)
 src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+├── app/                    # Application configuration and setup
+│   ├── providers/         # App-wide providers (theme, router, etc.)
+│   ├── styles/            # Global styles and design tokens
+│   └── main.tsx           # Application entry point
+├── pages/                 # Page-level components (routing)
+│   ├── [page-name]/
+│   └── index.ts
+├── widgets/               # Complex composite UI components
+│   ├── [widget-name]/
+│   └── index.ts
+├── features/              # Feature-specific logic and components
+│   ├── [feature-name]/
+│   │   ├── ui/           # Feature UI components
+│   │   ├── lib/          # Business logic
+│   │   └── index.ts
+│   └── index.ts
+├── entities/              # Business entities and types
+│   ├── [entity-name]/
+│   │   ├── lib/          # Entity logic and types
+│   │   ├── ui/           # Entity UI components (if needed)
+│   │   └── index.ts
+│   └── index.ts
+└── shared/                # Shared utilities and configurations
+    ├── api/              # API clients and configurations
+    ├── lib/              # Shared business logic
+    ├── ui/               # Shared UI components
+    └── types/            # Shared TypeScript types
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+# [REMOVE IF UNUSED] Option 2: Monorepo structure
+apps/
+├── [app-name]/
+│   └── src/ [Feature-Sliced Design structure as above]
+└── [app-name]/
+    └── src/ [Feature-Sliced Design structure as above]
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+packages/
+└── shared/
+    └── src/ [shared utilities, types, and configurations]
 ```
 
 **Structure Decision**: [Document the selected structure and reference the real

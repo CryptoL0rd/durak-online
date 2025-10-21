@@ -1,0 +1,114 @@
+stages:
+  - validate
+  - test
+  - performance
+  - deploy
+
+variables:
+  NODE_VERSION: "20"
+
+# Performance gate validation
+performance-gate:
+  stage: validate
+  image: node:20
+  script:
+    - npm ci
+    - npm run ci:performance-gate
+  artifacts:
+    reports:
+      performance: performance-reports/
+    expire_in: 1 week
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# Comprehensive performance tests
+performance-tests:
+  stage: performance
+  image: node:20
+  services:
+    - name: selenium/standalone-chrome:latest
+      alias: chrome
+  script:
+    - npm ci
+    - npx playwright install --with-deps
+    - npm run build
+    # Start app in background
+    - npm run dev &
+    - sleep 15
+    # Run all performance tests
+    - npm run test:performance:all
+    - npm run lighthouse:ci
+  artifacts:
+    reports:
+      performance: lighthouse-ci-reports/
+      junit: test-results/performance-junit.xml
+    paths:
+      - performance-reports/
+      - test-results/
+    expire_in: 1 week
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  only:
+    - merge_requests
+    - main
+    - develop
+  allow_failure: false
+
+# Deploy only if performance gates pass
+deploy-staging:
+  stage: deploy
+  image: node:20
+  script:
+    - echo "🚀 Deploying to staging..."
+    # Add your deployment commands here
+    # Only deploy if performance tests passed
+  dependencies:
+    - performance-tests
+  only:
+    - develop
+  environment:
+    name: staging
+    url: $STAGING_URL
+
+deploy-production:
+  stage: deploy
+  image: node:20
+  script:
+    - echo "🚀 Deploying to production..."
+    # Add your deployment commands here
+    # Only deploy if performance tests passed
+  dependencies:
+    - performance-tests
+  only:
+    - main
+  environment:
+    name: production
+    url: $PRODUCTION_URL
+  when: manual
+
+# Performance monitoring (runs independently)
+performance-monitoring:
+  stage: test
+  image: node:20
+  script:
+    - npm ci
+    - node -e "
+        const { performanceMonitor } = require('./tests/performance/monitoring/performance-monitor.ts');
+        const { alertSystem } = require('./tests/performance/monitoring/alert-system.ts');
+
+        console.log('📊 Starting performance monitoring...');
+        performanceMonitor.startMonitoring();
+
+        // Monitor for 2 minutes
+        setTimeout(() => {
+          performanceMonitor.stopMonitoring();
+          console.log('✅ Performance monitoring completed');
+        }, 120000);
+      "
+  artifacts:
+    reports:
+      performance: performance-reports/
+  only:
+    - schedules
+  allow_failure: true

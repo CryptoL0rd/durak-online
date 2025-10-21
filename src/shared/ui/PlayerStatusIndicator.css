@@ -1,0 +1,101 @@
+/* Player Status Indicator Component Styles */
+.player-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs, 0.25rem);
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.player-status-indicator__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.player-status-indicator__label {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* Size variants */
+.player-status-indicator--xs {
+  font-size: var(--font-size-xs, 0.75rem);
+  gap: 0.125rem;
+}
+
+.player-status-indicator--sm {
+  font-size: var(--font-size-xs, 0.75rem);
+  gap: var(--spacing-xs, 0.25rem);
+}
+
+.player-status-indicator--md {
+  font-size: var(--font-size-sm, 0.875rem);
+  gap: var(--spacing-xs, 0.25rem);
+}
+
+.player-status-indicator--lg {
+  font-size: var(--font-size-base, 1rem);
+  gap: var(--spacing-sm, 0.5rem);
+}
+
+/* Status-specific styles */
+.player-status-indicator.status-online {
+  color: var(--color-success, #10b981);
+}
+
+.player-status-indicator.status-away {
+  color: var(--color-warning, #f59e0b);
+}
+
+.player-status-indicator.status-disconnected {
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.player-status-indicator.status-ready {
+  color: var(--color-primary, #3b82f6);
+}
+
+.player-status-indicator.status-playing {
+  color: var(--color-accent, #8b5cf6);
+}
+
+.player-status-indicator.status-waiting {
+  color: var(--color-info, #06b6d4);
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .player-status-indicator.status-online {
+    color: var(--color-success-dark, #34d399);
+  }
+
+  .player-status-indicator.status-away {
+    color: var(--color-warning-dark, #fbbf24);
+  }
+
+  .player-status-indicator.status-disconnected {
+    color: var(--color-text-secondary-dark, #9ca3af);
+  }
+
+  .player-status-indicator.status-ready {
+    color: var(--color-primary-dark, #60a5fa);
+  }
+
+  .player-status-indicator.status-playing {
+    color: var(--color-accent-dark, #a78bfa);
+  }
+
+  .player-status-indicator.status-waiting {
+    color: var(--color-info-dark, #22d3ee);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .player-status-indicator--lg {
+    font-size: var(--font-size-sm, 0.875rem);
+  }
+}

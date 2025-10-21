@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Durak Online - Performance Test Page</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+
+        .lobby-list {
+            display: grid;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .lobby-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .lobby-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .lobby-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .lobby-info {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .create-lobby-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .create-lobby-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏰 Durak Online</h1>
+        <p class="subtitle">The Ultimate Card Game Experience</p>
+
+        <div class="lobby-list" id="lobbyList">
+            <div class="lobby-item">
+                <div class="lobby-name">Beginner's Lobby</div>
+                <div class="lobby-info">Players: 2/4 | Beginner Friendly</div>
+            </div>
+            <div class="lobby-item">
+                <div class="lobby-name">Pro Arena</div>
+                <div class="lobby-info">Players: 3/4 | Competitive Play</div>
+            </div>
+            <div class="lobby-item">
+                <div class="lobby-name">Casual Fun</div>
+                <div class="lobby-info">Players: 1/4 | Relaxed Games</div>
+            </div>
+        </div>
+
+        <button class="create-lobby-btn" onclick="createLobby()">
+            <span id="btnText">🎯 Create New Lobby</span>
+        </button>
+
+        <div class="stats">
+            <strong>Performance Test Data:</strong><br>
+            Largest Contentful Paint: <span id="lcp">Calculating...</span><br>
+            Cumulative Layout Shift: <span id="cls">Calculating...</span><br>
+            First Contentful Paint: <span id="fcp">Calculating...</span>
+        </div>
+    </div>
+
+    <script>
+        // Simulate dynamic content loading
+        setTimeout(() => {
+            const newLobby = document.createElement('div');
+            newLobby.className = 'lobby-item';
+            newLobby.innerHTML = `
+                <div class="lobby-name">Quick Match</div>
+                <div class="lobby-info">Players: 2/4 | Fast Games</div>
+            `;
+            document.getElementById('lobbyList').appendChild(newLobby);
+        }, 1500);
+
+        function createLobby() {
+            const btnText = document.getElementById('btnText');
+            const originalText = btnText.innerHTML;
+
+            btnText.innerHTML = '<span class="loading"></span> Creating...';
+            const btn = document.querySelector('.create-lobby-btn');
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btnText.innerHTML = originalText;
+                btn.disabled = false;
+                alert('Lobby created successfully!');
+            }, 2000);
+        }
+
+        // Performance monitoring
+        function measurePerformance() {
+            // Largest Contentful Paint
+            new PerformanceObserver((list) => {
+                const entries = list.getEntries();
+                const lastEntry = entries[entries.length - 1];
+                document.getElementById('lcp').textContent = Math.round(lastEntry.startTime) + 'ms';
+            }).observe({ entryTypes: ['largest-contentful-paint'] });
+
+            // First Contentful Paint
+            const fcpEntry = performance.getEntriesByType('paint').find(e => e.name === 'first-contentful-paint');
+            if (fcpEntry) {
+                document.getElementById('fcp').textContent = Math.round(fcpEntry.startTime) + 'ms';
+            }
+
+            // Cumulative Layout Shift
+            let clsValue = 0;
+            new PerformanceObserver((list) => {
+                for (const entry of list.getEntries()) {
+                    if (!(entry as any).hadRecentInput) {
+                        clsValue += (entry as any).value;
+                    }
+                }
+                document.getElementById('cls').textContent = clsValue.toFixed(4);
+            }).observe({ entryTypes: ['layout-shift'] });
+        }
+
+        // Start measuring after page load
+        window.addEventListener('load', measurePerformance);
+    </script>
+</body>
+</html>

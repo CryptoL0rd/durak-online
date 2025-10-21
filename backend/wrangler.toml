@@ -1,0 +1,20 @@
+name = "durak-online-backend"
+main = "src/worker.ts"
+compatibility_date = "2024-12-05"
+compatibility_flags = [ "nodejs_compat" ]
+# Configure Durable Object
+durable_objects = { bindings = [{ name = "GAME_SESSIONS", class_name = "GameSession" }] }
+# The namespace_id can be obtained after the first successful deployment,
+# or you can pre-create it in the Cloudflare dashboard.
+# For now, we'll omit it and let Wrangler create it if it doesn't exist.
+
+# Required for Durable Objects on free tier
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameSession"]
+
+# Configure Cloudflare D1 database
+[[d1_databases]]
+binding = "DURAK_DB"
+database_name = "durak_db"
+database_id = "53bffbaf-fa45-43ac-a86d-9fbd725df1c4"

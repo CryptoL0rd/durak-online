@@ -1,0 +1,237 @@
+/* Page Layout Component Styles */
+
+.page-layout {
+  min-height: calc(100vh - 64px); /* Account for navigation height */
+  display: flex;
+  flex-direction: column;
+}
+
+.page-layout__container {
+  flex: 1;
+  width: 100%;
+  margin: 0 auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+/* Max Width Variants */
+.page-layout--max-width-sm .page-layout__container {
+  max-width: 640px;
+}
+
+.page-layout--max-width-md .page-layout__container {
+  max-width: 768px;
+}
+
+.page-layout--max-width-lg .page-layout__container {
+  max-width: 1024px;
+}
+
+.page-layout--max-width-xl .page-layout__container {
+  max-width: 1280px;
+}
+
+.page-layout--max-width-full .page-layout__container {
+  max-width: none;
+}
+
+/* Padding Variants */
+.page-layout--padding-none .page-layout__container {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.page-layout--padding-sm .page-layout__container {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.page-layout--padding-md .page-layout__container {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.page-layout--padding-lg .page-layout__container {
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+/* Background Variants */
+.page-layout--background-default {
+  background-color: var(--bg-color, #ffffff);
+}
+
+.page-layout--background-muted {
+  background-color: var(--bg-muted, #f8f9fa);
+}
+
+.page-layout--background-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Page Header */
+.page-header {
+  margin-bottom: 40px;
+}
+
+.page-header__content {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.page-header__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-header__title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--text-primary, #2d3436);
+  margin: 0 0 8px 0;
+  line-height: 1.2;
+}
+
+.page-header__subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary, #6c757d);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.page-header__actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+/* Page Content */
+.page-content {
+  flex: 1;
+}
+
+/* Page Section */
+.page-section {
+  margin-bottom: 60px;
+}
+
+.page-section:last-child {
+  margin-bottom: 0;
+}
+
+/* Section Size Variants */
+.page-section--size-sm {
+  margin-bottom: 30px;
+}
+
+.page-section--size-md {
+  margin-bottom: 60px;
+}
+
+.page-section--size-lg {
+  margin-bottom: 80px;
+}
+
+/* Section Background Variants */
+.page-section--background-default {
+  background-color: transparent;
+}
+
+.page-section--background-muted {
+  background-color: var(--bg-muted, #f8f9fa);
+  padding: 40px 20px;
+  border-radius: 12px;
+}
+
+.page-section--background-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 40px 20px;
+  border-radius: 12px;
+}
+
+/* Dark theme support */
+@media (prefers-color-scheme: dark) {
+  .page-layout--background-primary {
+    --bg-color: #1a1a1a;
+    --text-primary: #ffffff;
+    --text-secondary: #cccccc;
+  }
+
+  .page-section--background-muted {
+    --bg-muted: #2d2d2d;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .page-layout {
+    min-height: calc(100vh - 56px); /* Account for mobile navigation height */
+  }
+
+  .page-layout__container {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .page-layout--padding-lg .page-layout__container {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .page-header__content {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-header__actions {
+    justify-content: center;
+    margin-top: 20px;
+  }
+
+  .page-header__title {
+    font-size: 2rem;
+  }
+
+  .page-header__subtitle {
+    font-size: 1rem;
+  }
+
+  .page-section--background-muted,
+  .page-section--background-primary {
+    padding: 30px 15px;
+    margin-left: -15px;
+    margin-right: -15px;
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-layout__container {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .page-header__title {
+    font-size: 1.75rem;
+  }
+
+  .page-header__actions {
+    flex-direction: column;
+  }
+
+  .page-header__actions .btn {
+    width: 100%;
+  }
+
+  .page-section--background-muted,
+  .page-section--background-primary {
+    padding: 20px 10px;
+    margin-left: -10px;
+    margin-right: -10px;
+  }
+}

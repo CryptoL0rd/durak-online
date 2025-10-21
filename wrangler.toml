@@ -1,0 +1,20 @@
+name = "durak-online-frontend"
+
+[site]
+bucket = "dist"
+
+[site.deployment]
+entrypoint = "frontend/"
+
+[build]
+command = "npm run build"
+
+[[redirects]]
+from = "/"
+to = "/index.html"
+status = 200
+
+[[redirects]]
+from = "/:path*"
+to = "/index.html"
+status = 200

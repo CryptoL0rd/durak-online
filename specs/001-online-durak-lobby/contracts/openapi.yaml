@@ -1,0 +1,982 @@
+openapi: 3.0.3
+info:
+  title: Online Durak Lobby API
+  description: API for managing online Durak game lobbies, including lobby creation, player management, chat functionality, and performance monitoring. Supports MCP DevTools integration for automated performance testing with LCP ≤ 2.5s and CLS ≤ 0.1 thresholds.
+  version: 1.1.0
+  contact:
+    name: Durak Online API Support
+    email: support@durak-online.com
+
+servers:
+  - url: https://api.durak-online.com/v1
+    description: Production server
+  - url: https://staging-api.durak-online.com/v1
+    description: Staging server
+  - url: http://localhost:3000/v1
+    description: Development server
+
+components:
+  schemas:
+    # Core Entity Schemas
+    Lobby:
+      type: object
+      properties:
+        lobby_id:
+          type: string
+          format: uuid
+          description: Unique identifier for the lobby
+        name:
+          type: string
+          minLength: 3
+          maxLength: 50
+          description: Display name of the lobby
+        capacity:
+          type: integer
+          minimum: 2
+          maximum: 6
+          description: Maximum number of players allowed
+        current_players:
+          type: integer
+          minimum: 0
+          description: Current number of players in lobby
+        status:
+          type: string
+          enum: [WAITING, IN_GAME, FINISHED, CLOSED]
+          description: Current state of the lobby
+        created_by:
+          type: string
+          format: uuid
+          description: User ID of the lobby creator
+        game_settings:
+          type: object
+          description: Lobby-specific game configuration
+          properties:
+            deck_size:
+              type: integer
+              enum: [36, 52]
+              default: 36
+            attack_limit:
+              type: integer
+              minimum: 1
+              maximum: 10
+              default: 6
+            allow_surrender:
+              type: boolean
+              default: true
+        created_at:
+          type: string
+          format: date-time
+          description: When the lobby was created
+        updated_at:
+          type: string
+          format: date-time
+          description: When the lobby was last updated
+
+    UserProfile:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+          description: Unique identifier for the user
+        display_name:
+          type: string
+          minLength: 2
+          maxLength: 20
+          description: Player's chosen display name
+        avatar_id:
+          type: string
+          description: Reference to user's avatar image
+        email:
+          type: string
+          format: email
+          description: User's email address
+        created_at:
+          type: string
+          format: date-time
+          description: When the profile was created
+        last_seen:
+          type: string
+          format: date-time
+          description: Last activity timestamp
+        is_online:
+          type: boolean
+          description: Current online status
+        preferences:
+          type: object
+          description: User preferences and settings
+
+    ChatMessage:
+      type: object
+      properties:
+        message_id:
+          type: string
+          format: uuid
+          description: Unique identifier for the message
+        content:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Message text content
+        timestamp:
+          type: string
+          format: date-time
+          description: When the message was sent
+        sender_id:
+          type: string
+          format: uuid
+          description: User ID of the message sender
+        lobby_id:
+          type: string
+          format: uuid
+          description: Lobby where message was sent
+        message_type:
+          type: string
+          enum: [TEXT, SYSTEM, EMOJI]
+          default: TEXT
+          description: Type of message
+        edited_at:
+          type: string
+          format: date-time
+          description: When message was last edited
+        is_deleted:
+          type: boolean
+          default: false
+          description: Whether message has been deleted
+
+    # Request Schemas
+    CreateLobbyRequest:
+      type: object
+      required:
+        - name
+        - capacity
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 50
+          description: Display name for the lobby
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: Optional password for private lobbies
+        capacity:
+          type: integer
+          minimum: 2
+          maximum: 6
+          description: Maximum number of players (2-6)
+        game_settings:
+          type: object
+          description: Game configuration settings
+          properties:
+            deck_size:
+              type: integer
+              enum: [36, 52]
+              default: 36
+            attack_limit:
+              type: integer
+              minimum: 1
+              maximum: 10
+              default: 6
+            allow_surrender:
+              type: boolean
+              default: true
+
+    JoinLobbyRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          description: Password if lobby is protected
+
+    SendMessageRequest:
+      type: object
+      required:
+        - content
+        - message_type
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Message content
+        message_type:
+          type: string
+          enum: [TEXT, EMOJI]
+          default: TEXT
+          description: Type of message to send
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+          minLength: 2
+          maxLength: 20
+          description: New display name
+        avatar_id:
+          type: string
+          description: New avatar identifier
+        email:
+          type: string
+          format: email
+          description: New email address
+        preferences:
+          type: object
+          description: Updated user preferences
+
+    # Response Schemas
+    LobbyListResponse:
+      type: object
+      properties:
+        lobbies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lobby'
+        total:
+          type: integer
+          description: Total number of lobbies available
+        page:
+          type: integer
+          description: Current page number
+        limit:
+          type: integer
+          description: Number of items per page
+
+    MessageListResponse:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatMessage'
+        total:
+          type: integer
+          description: Total number of messages
+        has_more:
+          type: boolean
+          description: Whether there are more messages available
+
+    # Error Response Schemas
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              description: Error code identifier
+            message:
+              type: string
+              description: Human-readable error message
+            details:
+              type: object
+              description: Additional error context
+            timestamp:
+              type: string
+              format: date-time
+              description: When the error occurred
+
+    ValidationErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR]
+            message:
+              type: string
+            details:
+              type: object
+              properties:
+                field_errors:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      field:
+                        type: string
+                      message:
+                        type: string
+
+  # Security Schemes
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  # Common Parameters
+  parameters:
+    lobbyId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Unique identifier of the lobby
+
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      description: Page number for pagination
+
+    limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 50
+      description: Number of items per page
+
+    search:
+      name: search
+      in: query
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 50
+      description: Search term for filtering lobbies by name
+
+    capacityFilter:
+      name: capacity
+      in: query
+      schema:
+        type: integer
+        minimum: 2
+        maximum: 6
+      description: Filter lobbies by maximum capacity
+
+    statusFilter:
+      name: status
+      in: query
+      schema:
+        type: string
+        enum: [WAITING, IN_GAME, FINISHED, CLOSED]
+      description: Filter lobbies by status
+
+paths:
+  /lobbies:
+    post:
+      summary: Create a new lobby
+      description: Creates a new game lobby with specified settings and optional password protection.
+      operationId: createLobby
+      tags:
+        - Lobbies
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLobbyRequest'
+      responses:
+        '201':
+          description: Lobby created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lobby:
+                    $ref: '#/components/schemas/Lobby'
+                  message:
+                    type: string
+                    example: "Lobby created successfully"
+        '400':
+          description: Invalid request data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Lobby name already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Invalid lobby configuration
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      summary: List and search lobbies
+      description: Retrieves a paginated list of lobbies with optional filtering by name, capacity, and status.
+      operationId: listLobbies
+      tags:
+        - Lobbies
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/search'
+        - $ref: '#/components/parameters/capacityFilter'
+        - $ref: '#/components/parameters/statusFilter'
+      responses:
+        '200':
+          description: List of lobbies retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LobbyListResponse'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+
+  /lobbies/{id}:
+    get:
+      summary: Get lobby details
+      description: Retrieves detailed information about a specific lobby including current players and settings.
+      operationId: getLobby
+      tags:
+        - Lobbies
+      parameters:
+        - $ref: '#/components/parameters/lobbyId'
+      responses:
+        '200':
+          description: Lobby details retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lobby:
+                    $ref: '#/components/schemas/Lobby'
+        '404':
+          description: Lobby not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '410':
+          description: Lobby has been closed or deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /lobbies/{id}/join:
+    post:
+      summary: Join a lobby
+      description: Allows a user to join an existing lobby, optionally providing a password if the lobby is protected.
+      operationId: joinLobby
+      tags:
+        - Lobbies
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/lobbyId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JoinLobbyRequest'
+      responses:
+        '200':
+          description: Successfully joined the lobby
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lobby:
+                    $ref: '#/components/schemas/Lobby'
+                  message:
+                    type: string
+                    example: "Successfully joined the lobby"
+        '400':
+          description: Invalid join request or lobby is full
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Incorrect password for protected lobby
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Lobby not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Lobby is full or user already in lobby
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /lobbies/{id}/messages:
+    post:
+      summary: Send a chat message
+      description: Sends a text message or emoji to the specified lobby chat.
+      operationId: sendMessage
+      tags:
+        - Chat
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/lobbyId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessageRequest'
+      responses:
+        '201':
+          description: Message sent successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    $ref: '#/components/schemas/ChatMessage'
+        '400':
+          description: Invalid message data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: User is not a member of this lobby
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Lobby not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: Message content too long
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    get:
+      summary: Get chat messages
+      description: Retrieves recent chat messages from the specified lobby with pagination support.
+      operationId: getMessages
+      tags:
+        - Chat
+      parameters:
+        - $ref: '#/components/parameters/lobbyId'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+      responses:
+        '200':
+          description: Messages retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageListResponse'
+        '400':
+          description: Invalid query parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '403':
+          description: User is not a member of this lobby
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Lobby not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /profiles:
+    put:
+      summary: Update user profile
+      description: Updates the current user's profile information including display name, avatar, and preferences.
+      operationId: updateProfile
+      tags:
+        - Profile
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profile updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  profile:
+                    $ref: '#/components/schemas/UserProfile'
+                  message:
+                    type: string
+                    example: "Profile updated successfully"
+        '400':
+          description: Invalid profile data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationErrorResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Display name already taken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # Performance Testing and Monitoring Endpoints
+  /performance/metrics:
+    get:
+      summary: Get performance metrics
+      description: Retrieves current performance metrics for MCP DevTools testing and monitoring. Includes Core Web Vitals and API performance data.
+      operationId: getPerformanceMetrics
+      tags:
+        - Performance
+      parameters:
+        - name: includeHistory
+          in: query
+          schema:
+            type: boolean
+            default: false
+          description: Include historical metrics for trend analysis
+        - name: timeRange
+          in: query
+          schema:
+            type: string
+            enum: [1h, 24h, 7d, 30d]
+            default: 1h
+          description: Time range for metrics collection
+      responses:
+        '200':
+          description: Performance metrics retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  timestamp:
+                    type: string
+                    format: date-time
+                  core_web_vitals:
+                    type: object
+                    properties:
+                      lcp:
+                        type: number
+                        description: Largest Contentful Paint in seconds
+                      cls:
+                        type: number
+                        description: Cumulative Layout Shift score
+                      fid:
+                        type: number
+                        description: First Input Delay in milliseconds
+                  api_performance:
+                    type: object
+                    properties:
+                      p50_response_time:
+                        type: number
+                        description: 50th percentile API response time (ms)
+                      p95_response_time:
+                        type: number
+                        description: 95th percentile API response time (ms)
+                      p99_response_time:
+                        type: number
+                        description: 99th percentile API response time (ms)
+                      error_rate:
+                        type: number
+                        description: API error rate percentage
+                  websocket_performance:
+                    type: object
+                    properties:
+                      average_latency:
+                        type: number
+                        description: Average WebSocket message latency (ms)
+                      connection_count:
+                        type: number
+                        description: Current active WebSocket connections
+                      messages_per_second:
+                        type: number
+                        description: Messages processed per second
+                  thresholds:
+                    type: object
+                    properties:
+                      lcp_target:
+                        type: number
+                        example: 2.5
+                      cls_target:
+                        type: number
+                        example: 0.1
+                      p95_response_time_target:
+                        type: number
+                        example: 200
+
+  /performance/lighthouse:
+    post:
+      summary: Run Lighthouse performance audit
+      description: Triggers a Lighthouse performance audit for MCP DevTools integration. Runs comprehensive performance analysis including Core Web Vitals.
+      operationId: runLighthouseAudit
+      tags:
+        - Performance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - url
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  description: URL to audit (must be publicly accessible)
+                device:
+                  type: string
+                  enum: [mobile, desktop]
+                  default: mobile
+                  description: Device type for audit simulation
+                throttling:
+                  type: string
+                  enum: [none, slow3g, fast3g, slow4g, fast4g]
+                  default: fast4g
+                  description: Network throttling for realistic testing
+                budgets:
+                  type: object
+                  properties:
+                    lcp:
+                      type: number
+                      description: LCP budget in seconds
+                    cls:
+                      type: number
+                      description: CLS budget score
+      responses:
+        '200':
+          description: Lighthouse audit completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  audit_id:
+                    type: string
+                    format: uuid
+                    description: Unique audit identifier
+                  status:
+                    type: string
+                    enum: [running, completed, failed]
+                  scores:
+                    type: object
+                    properties:
+                      performance:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                      accessibility:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                      best_practices:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                      seo:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                  core_web_vitals:
+                    type: object
+                    properties:
+                      lcp:
+                        type: number
+                        description: Largest Contentful Paint (seconds)
+                      cls:
+                        type: number
+                        description: Cumulative Layout Shift score
+                      fid:
+                        type: number
+                        description: First Input Delay (milliseconds)
+                  violations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        rule:
+                          type: string
+                        severity:
+                          type: string
+                          enum: [error, warning, info]
+                        message:
+                          type: string
+                  completed_at:
+                    type: string
+                    format: date-time
+
+  /performance/lighthouse/{auditId}:
+    get:
+      summary: Get Lighthouse audit results
+      description: Retrieves the results of a previously run Lighthouse audit for MCP DevTools integration and performance validation.
+      operationId: getLighthouseResults
+      tags:
+        - Performance
+      parameters:
+        - name: auditId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Audit identifier from POST /performance/lighthouse
+      responses:
+        '200':
+          description: Audit results retrieved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  audit_id:
+                    type: string
+                    format: uuid
+                  status:
+                    type: string
+                    enum: [running, completed, failed]
+                  scores:
+                    type: object
+                    properties:
+                      performance:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                      accessibility:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                      best_practices:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                      seo:
+                        type: number
+                        minimum: 0
+                        maximum: 100
+                  core_web_vitals:
+                    type: object
+                    properties:
+                      lcp:
+                        type: number
+                        description: Largest Contentful Paint (seconds)
+                      cls:
+                        type: number
+                        description: Cumulative Layout Shift score
+                      fid:
+                        type: number
+                        description: First Input Delay (milliseconds)
+                  threshold_violations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        metric:
+                          type: string
+                        actual:
+                          type: number
+                        threshold:
+                          type: number
+                        severity:
+                          type: string
+                          enum: [error, warning]
+
+  # Health Check Endpoint
+  /health:
+    get:
+      summary: Health check
+      description: Returns the current health status of the API service including performance indicators.
+      operationId: healthCheck
+      tags:
+        - System
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  timestamp:
+                    type: string
+                    format: date-time
+                  version:
+                    type: string
+                    example: "1.1.0"
+                  performance:
+                    type: object
+                    properties:
+                      lcp_status:
+                        type: string
+                        enum: [passing, failing, unknown]
+                      cls_status:
+                        type: string
+                        enum: [passing, failing, unknown]
+                      api_response_time:
+                        type: number
+                        description: Current average API response time (ms)
